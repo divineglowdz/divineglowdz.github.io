@@ -1,6 +1,6 @@
 import { Search, SlidersHorizontal } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ProductCard } from '../components/ProductCard'
 import { productCategories } from '../data/categories'
 import { getCachedProducts, getProducts } from '../lib/api'
@@ -13,12 +13,15 @@ export function ShopPage() {
   const [category, setCategory] = useState(() => searchParams.get('categorie') || 'Toutes')
   const [filtersOpen, setFiltersOpen] = useState(false)
 
-  useEffect(() => { void getProducts().then(setProducts) }, [])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => { void getProducts().then(setProducts).finally(() => setLoading(false)) }, [])
 
   const categories = ['Toutes', ...productCategories]
   useEffect(() => {
     const next = searchParams.get('categorie') || 'Toutes'
     setCategory(categories.includes(next as (typeof categories)[number]) ? next : 'Toutes')
+    if (next !== 'Toutes') document.getElementById('catalogue')?.scrollIntoView()
   }, [searchParams])
   const selectCategory = (next: string) => {
     setCategory(next)
@@ -38,7 +41,7 @@ export function ShopPage() {
       <div className="legacy-hero-text">
         <h1>Divine glow dz</h1>
         <p>Votre destination pour une beauté éclatante et des soins d'exception. Découvrez notre sélection de produits de haute qualité pour sublimer votre peau et vos looks.</p>
-        <div className="legacy-cta"><a className="legacy-btn primary" href="#catalogue">Découvrir nos produits</a><a className="legacy-btn secondary" href="#contact">Nous contacter</a></div>
+        <div className="legacy-cta"><a className="legacy-btn primary" href="#catalogue">Découvrir nos produits</a><Link className="legacy-btn secondary" to="/contact">Nous contacter</Link></div>
       </div>
       <img src="/assets/shop-hero.jpg" alt="Produits authentiques Divine Glow DZ et livraison offerte dès 15 000 DA" />
     </section>
@@ -53,9 +56,9 @@ export function ShopPage() {
         {filtersOpen && <div className="legacy-filter-panel"><p>Catégories</p><div>{categories.map((item) => <button type="button" key={item} className={category === item ? 'active' : ''} onClick={() => selectCategory(item)}>{item}</button>)}</div></div>}
       </div>
 
-      <p className="legacy-feedback">Affichage : <b>{category === 'Toutes' ? 'Toutes les catégories' : category}</b> · {filtered.length} produit(s)</p>
+      <p className="legacy-feedback">Affichage : <b>{category === 'Toutes' ? 'Toutes les catégories' : category}</b>{(!loading || products.length > 0) && <> · {filtered.length} produit(s)</>}</p>
       <div className="legacy-catalogue-grid">{filtered.map((product) => <ProductCard key={product.id} product={product} />)}</div>
-      {!filtered.length && <div className="empty-state"><Search /><h2>Aucun produit trouvé</h2></div>}
+      {!filtered.length && <div className="empty-state"><Search /><h2>{loading ? 'Chargement des produits...' : 'Aucun produit trouvé'}</h2></div>}
     </section>
   </>
 }
