@@ -1,4 +1,5 @@
 import { defaultDeliveryRates } from '../data/algeria'
+import { normalizeCategory } from '../data/categories'
 import { seedProducts } from '../data/seed'
 import type { AnalyticsSummary, ContactMessage, DeliveryRate, Order, Product, Profile } from '../types'
 import { isCloudinaryPath, uploadProductImage } from './cloudinary'
@@ -53,16 +54,6 @@ function withoutUndefined<T>(value: T): T {
   return Object.fromEntries(
     Object.entries(value as Record<string, unknown>).map(([key, item]) => [key, withoutUndefined(item)]),
   ) as T
-}
-
-function normalizeCategory(value: unknown) {
-  const category = String(value || '')
-  if (category === 'Primer' || category === 'Fixateur') return 'Teint'
-
-  // Older imported records lost the accented character in "Lèvres".
-  if (category.replace(/\s+/g, '').toLowerCase() === 'lvres') return 'Lèvres'
-
-  return category
 }
 
 const normalizeProduct = (row: Record<string, unknown>) => ({
@@ -130,8 +121,12 @@ function orderNumber() {
   return `DG-${Date.now().toString().slice(-6)}`
 }
 
+// The bundled catalogue is a demo. With a database behind the shop it would show
+// old prices and products that are no longer sold.
+const demoProducts = isFirebaseActive || isSupabaseConfigured ? [] : seedProducts
+
 export function getCachedProducts(admin = false): Product[] {
-  const fallback = admin ? readCache<Product[]>(cacheKeys.publicProducts, seedProducts) : seedProducts
+  const fallback = admin ? readCache<Product[]>(cacheKeys.publicProducts, demoProducts) : demoProducts
   const products = readCache<Product[]>(admin ? cacheKeys.adminProducts : cacheKeys.publicProducts, fallback)
   return products.map((product) => normalizeProduct(product as unknown as Record<string, unknown>)).filter((product) => admin || product.active)
 }
@@ -198,6 +193,15 @@ export async function getProduct(slug: string): Promise<Product | null> {
   return product
 }
 
+// Current price and stock for the products in a cart. Null means "unknown", so
+// callers keep what they have instead of treating the products as removed.
+export async function getLiveProducts(ids: string[]): Promise<Product[] | null> {
+  if (isFirebaseActive || !isSupabaseConfigured || !ids.length) return null
+  const { data, error } = await supabase
+    .from('products').select('*, product_images(*), product_variants(*)').eq('active', true).in('id', ids)
+  return error ? null : (data || []).map((row) => normalizeProduct(row))
+}
+
 export async function getDeliveryRates(admin = false): Promise<DeliveryRate[]> {
   if (isFirebaseActive) {
     if (!admin && isCacheFresh(cacheKeys.deliveryRates, cacheLifetime.deliveryRates)) return getCachedDeliveryRates()
@@ -237,16 +241,18 @@ export async function trackEvent(eventType: string, metadata: Record<string, unk
       await addDoc(collection(requireFirebase(), 'analytics_events'), {
         event_type: eventType, path: window.location.pathname, session_id: getSessionId(), metadata: withoutUndefined(metadata), created_at: new Date().toISOString(),
       })
-    } catch { /* Analytics never blocks a customer action. */ }
+    } catch { throw new Error('Envoi impossible pour le moment. Contactez-nous par e-mail ou par telephone.') }
     return
   }
   if (!isSupabaseConfigured) return
-  await supabase.from('analytics_events').insert({
+  const { error } = await supabase.from('analytics_events').insert({
     event_type: eventType,
     path: window.location.pathname,
     session_id: getSessionId(),
     metadata,
   })
+  // A contact message that was not stored must never look like it was sent.
+  if (error) throw new Error('Envoi impossible pour le moment. Contactez-nous par e-mail ou par telephone.')
 }
 
 function getSessionId() {
@@ -565,10 +571,14 @@ export async function uploadProductImages(productId: string, files: File[]) {
     await syncPublicCatalogFromDatabase().catch(() => undefined)
     return
   }
+  const { data: lastImage, error: positionError } = await supabase.from('product_images')
+    .select('position').eq('product_id', productId).order('position', { ascending: false }).limit(1).maybeSingle()
+  if (positionError) throw positionError
+  const firstPosition = lastImage ? lastImage.position + 1 : 0
   for (const [index, file] of files.entries()) {
     const image = await uploadProductImage(file)
     const { error } = await supabase.from('product_images').insert({
-      product_id: productId, path: image.path, url: image.url, alt: file.name, position: index,
+      product_id: productId, path: image.path, url: image.url, alt: file.name, position: firstPosition + index,
     })
     if (error) throw error
   }

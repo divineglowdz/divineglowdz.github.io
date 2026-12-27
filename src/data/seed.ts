@@ -6,35 +6,35 @@ const localImage = (file: string, alt: string) => [{ url: `/assets/products/${fi
 export const seedProducts: Product[] = [
   {
     id: '10000000-0000-4000-8000-000000000001', slug: 'primer-elf-power-grip',
-    name: 'Power Grip Primer', brand: 'e.l.f.', category: 'Teint', price: 2500, compare_at_price: null, stock: 10,
+    name: 'Power Grip Primer', brand: 'e.l.f.', category: 'Primer / Base', price: 2500, compare_at_price: null, stock: 10,
     description: 'Le primer gel iconique qui hydrate et aide le maquillage a tenir toute la journee.',
     details: 'Texture gel fraiche, fini lumineux et effet grip. Convient a toutes les carnations.',
     accent: '#70b8a0', active: true, featured: true, product_images: [], product_variants: [],
   },
   {
     id: '10000000-0000-4000-8000-000000000002', slug: 'primer-elf-matte-putty',
-    name: 'Matte Putty Primer', brand: 'e.l.f.', category: 'Teint', price: 2500, compare_at_price: null, stock: 6,
+    name: 'Matte Putty Primer', brand: 'e.l.f.', category: 'Primer / Base', price: 2500, compare_at_price: null, stock: 6,
     description: 'Une base lissante au fini mat pour flouter les pores et controler la brillance.',
     details: 'Texture veloutee enrichie en kaolin et charbon blanc. Ideale pour les peaux mixtes a grasses.',
     accent: '#282828', active: true, featured: true, product_images: [], product_variants: [],
   },
   {
     id: '10000000-0000-4000-8000-000000000003', slug: 'fixateur-loreal-infaillible',
-    name: 'Fixateur Infaillible', brand: "L'Oreal Paris", category: 'Teint', price: 3200, compare_at_price: null, stock: 4,
+    name: 'Fixateur Infaillible', brand: "L'Oreal Paris", category: 'Fixateur', price: 3200, compare_at_price: null, stock: 4,
     description: 'Le spray fixateur rouge pour prolonger la tenue du maquillage sans effet lourd.',
     details: 'Brume fine, sechage rapide et tenue longue duree. Vaporiser a environ 20 cm du visage.',
     accent: '#c9484d', active: true, featured: true, product_images: [], product_variants: [],
   },
   {
     id: '10000000-0000-4000-8000-000000000004', slug: 'primer-nyx-face-glue',
-    name: 'The Face Glue Primer', brand: 'NYX Professional Makeup', category: 'Teint', price: 2800, compare_at_price: null, stock: 5,
+    name: 'The Face Glue Primer', brand: 'NYX Professional Makeup', category: 'Primer / Base', price: 2800, compare_at_price: null, stock: 5,
     description: 'Une base grip hydratante au packaging blanc, rose et bleu, pensee pour une tenue pro.',
     details: 'Fini floute, sensation confortable et adherence longue duree. Format 35 ml.',
     accent: '#ef7fa7', active: true, featured: true, product_images: [], product_variants: [],
   },
   {
     id: '20000000-0000-4000-8000-000000000001', slug: 'elf-power-grip-niacinamide',
-    name: 'Power Grip Primer + 4% Niacinamide', brand: 'e.l.f.', category: 'Teint', price: 2500, compare_at_price: null, stock: 3,
+    name: 'Power Grip Primer + 4% Niacinamide', brand: 'e.l.f.', category: 'Primer / Base', price: 2500, compare_at_price: null, stock: 3,
     description: 'Le primer gel orange enrichi en niacinamide qui hydrate, unifie et agrippe le maquillage.',
     details: 'Une base gel hydratante à 4% de niacinamide, conçue pour lisser visuellement le teint et prolonger la tenue du maquillage.',
     accent: '#ef8d4a', active: true, featured: true,
@@ -42,7 +42,7 @@ export const seedProducts: Product[] = [
   },
   {
     id: '20000000-0000-4000-8000-000000000002', slug: 'elf-mint-melt-cooling-face-primer',
-    name: 'Mint Melt Cooling Face Primer', brand: 'e.l.f.', category: 'Teint', price: 2500, compare_at_price: null, stock: 3,
+    name: 'Mint Melt Cooling Face Primer', brand: 'e.l.f.', category: 'Primer / Base', price: 2500, compare_at_price: null, stock: 3,
     description: 'Une base gel fraîche à la menthe qui prépare la peau et aide le maquillage à rester en place.',
     details: 'Texture gel rafraîchissante avec effet grip. Elle laisse la peau confortable et prête pour une application uniforme du teint.',
     accent: '#70cbb7', active: true, featured: true,
@@ -50,7 +50,7 @@ export const seedProducts: Product[] = [
   },
   {
     id: '20000000-0000-4000-8000-000000000003', slug: 'elf-liquid-poreless-putty-primer',
-    name: 'Liquid Poreless Putty Primer', brand: 'e.l.f.', category: 'Teint', price: 2500, compare_at_price: null, stock: 3,
+    name: 'Liquid Poreless Putty Primer', brand: 'e.l.f.', category: 'Primer / Base', price: 2500, compare_at_price: null, stock: 3,
     description: 'La base liquide rose clair qui lisse visuellement les pores et prépare un teint uniforme.',
     details: 'La performance lissante du Poreless Putty Primer dans une texture liquide légère, facile à étaler et confortable.',
     accent: '#efc1ce', active: true, featured: true,
@@ -58,7 +58,7 @@ export const seedProducts: Product[] = [
   },
   {
     id: '20000000-0000-4000-8000-000000000004', slug: 'elf-liquid-poreless-putty-primer-cica',
-    name: 'Liquid Poreless Putty Primer + Cica', brand: 'e.l.f.', category: 'Teint', price: 2500, compare_at_price: null, stock: 1,
+    name: 'Liquid Poreless Putty Primer + Cica', brand: 'e.l.f.', category: 'Primer / Base', price: 2500, compare_at_price: null, stock: 1,
     description: 'La base liquide verte au cica qui lisse les pores tout en apaisant visuellement la peau.',
     details: 'Une formule légère enrichie en cica, pensée pour préparer, lisser et apporter du confort avant le maquillage.',
     accent: '#8bb68a', active: true, featured: true,
@@ -66,7 +66,7 @@ export const seedProducts: Product[] = [
   },
   {
     id: '20000000-0000-4000-8000-000000000005', slug: 'huda-beauty-easy-blur-primer',
-    name: 'Easy Blur Primer', brand: 'Huda Beauty', category: 'Teint', price: 9000, compare_at_price: null, stock: 1,
+    name: 'Easy Blur Primer', brand: 'Huda Beauty', category: 'Primer / Base', price: 9000, compare_at_price: null, stock: 1,
     description: 'Une base lissante sans silicone qui aide à flouter l’apparence des pores et de la texture.',
     details: 'Primer lissant à la texture gel légère, conçu pour créer une base douce et uniforme avant le fond de teint.',
     accent: '#e7a9c2', active: true, featured: true,
@@ -74,7 +74,7 @@ export const seedProducts: Product[] = [
   },
   {
     id: '20000000-0000-4000-8000-000000000006', slug: 'huda-beauty-mini-easy-blur-primer',
-    name: 'Mini Easy Blur Primer', brand: 'Huda Beauty', category: 'Teint', price: 5500, compare_at_price: null, stock: 2,
+    name: 'Mini Easy Blur Primer', brand: 'Huda Beauty', category: 'Primer / Base', price: 5500, compare_at_price: null, stock: 2,
     description: 'Le primer Easy Blur en format mini pratique, idéal pour les retouches et les déplacements.',
     details: 'Format 10 ml de la base lissante sans silicone Easy Blur, avec la même texture légère et floutante.',
     accent: '#e7a9c2', active: true, featured: true,
@@ -82,7 +82,7 @@ export const seedProducts: Product[] = [
   },
   {
     id: '20000000-0000-4000-8000-000000000007', slug: 'elf-halo-glow-liquid-filter',
-    name: 'Halo Glow Liquid Filter', brand: 'e.l.f.', category: 'Teint', price: 3500, compare_at_price: null, stock: 6,
+    name: 'Halo Glow Liquid Filter', brand: 'e.l.f.', category: 'Highlighter / Illuminateur', price: 3500, compare_at_price: null, stock: 6,
     description: 'Un booster d’éclat liquide modulable à porter seul, sous le maquillage ou mélangé au fond de teint.',
     details: 'Une formule lumineuse polyvalente qui apporte un fini frais et éclatant sans effet lourd.',
     accent: '#d9ad8d', active: true, featured: true,
@@ -96,7 +96,7 @@ export const seedProducts: Product[] = [
   },
   {
     id: '20000000-0000-4000-8000-000000000008', slug: 'loreal-true-match-lumi-glotion',
-    name: 'True Match Lumi Glotion', brand: "L'Oréal Paris", category: 'Teint', price: 2400, compare_at_price: null, stock: 8,
+    name: 'True Match Lumi Glotion', brand: "L'Oréal Paris", category: 'Highlighter / Illuminateur', price: 2400, compare_at_price: null, stock: 8,
     description: 'Un illuminateur liquide hydratant qui apporte un éclat naturel au visage et au corps.',
     details: 'À porter seul, sous le maquillage ou sur les points de lumière pour un fini lumineux personnalisable.',
     accent: '#b7795c', active: true, featured: true,
@@ -109,7 +109,7 @@ export const seedProducts: Product[] = [
   },
   {
     id: '20000000-0000-4000-8000-000000000009', slug: 'nyx-make-em-wonder-foundation',
-    name: "Make 'Em Wonder Soft Matte Foundation", brand: 'NYX Professional Makeup', category: 'Teint', price: 2900, compare_at_price: null, stock: 10,
+    name: "Make 'Em Wonder Soft Matte Foundation", brand: 'NYX Professional Makeup', category: 'Fond de Teint', price: 2900, compare_at_price: null, stock: 10,
     description: 'Un fond de teint soft matte léger et modulable pour un fini peau naturelle confortable.',
     details: 'Une couvrance modulable et une texture légère conçues pour lisser visuellement le teint sans effet masque.',
     accent: '#e43ca8', active: true, featured: true,
@@ -124,7 +124,7 @@ export const seedProducts: Product[] = [
   },
   {
     id: '20000000-0000-4000-8000-000000000010', slug: 'charlotte-tilbury-beautiful-skin-foundation',
-    name: 'Beautiful Skin Foundation', brand: 'Charlotte Tilbury', category: 'Teint', price: 6500, compare_at_price: null, stock: 5,
+    name: 'Beautiful Skin Foundation', brand: 'Charlotte Tilbury', category: 'Fond de Teint', price: 6500, compare_at_price: null, stock: 5,
     description: 'Un fond de teint hydratant à couvrance moyenne modulable pour un fini lumineux naturel.',
     details: 'Une formule confortable qui unifie le teint tout en conservant un aspect frais et lumineux.',
     accent: '#c58f70', active: true, featured: true,

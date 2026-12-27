@@ -3,8 +3,8 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { formatPrice } from '../components/ProductCard'
 import { ProductVisual } from '../components/ProductVisual'
-import { useCart } from '../contexts/CartContext'
-import { getCachedDeliveryRates, getDeliveryRates, placeOrder } from '../lib/api'
+import { refreshCartItems, useCart } from '../contexts/CartContext'
+import { getCachedDeliveryRates, getDeliveryRates, getLiveProducts, placeOrder } from '../lib/api'
 import { checkSubmission, cleanText } from '../lib/formProtection'
 import { getVariantPrice } from '../lib/pricing'
 import type { DeliveryRate } from '../types'
@@ -21,7 +21,16 @@ export function CheckoutPage() {
   const [error, setError] = useState('')
   const [startedAt] = useState(() => Date.now())
   const [website, setWebsite] = useState('')
+  const [cartNotice, setCartNotice] = useState('')
   useEffect(() => { void getDeliveryRates().then(setRates) }, [])
+  useEffect(() => {
+    void getLiveProducts([...new Set(cart.items.map((item) => item.product.id))]).then((products) => {
+      if (!products) return
+      const describe = (items: typeof cart.items) => JSON.stringify(items.map((item) => [item.product.id, item.variant?.value, item.quantity, getVariantPrice(item.product, item.variant)]))
+      if (describe(refreshCartItems(cart.items, products)) !== describe(cart.items)) setCartNotice('Les prix ou le stock ont change depuis votre derniere visite. Votre panier a ete mis a jour.')
+      cart.syncProducts(products)
+    })
+  }, [])
   const selectedRate = useMemo(() => rates.find((rate) => rate.wilaya_code === form.wilaya_code), [rates, form.wilaya_code])
   const deliveryPrice = selectedRate ? (form.delivery_type === 'home' ? selectedRate.home_price : selectedRate.office_price) : 0
   const total = cart.subtotal + deliveryPrice
@@ -47,7 +56,7 @@ export function CheckoutPage() {
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Impossible de valider la commande.') } finally { setSubmitting(false) }
   }
 
-  if (!cart.items.length) return <section className="empty-state page-empty"><div className="empty-icon"><CheckCircle2 /></div><h1>Votre panier est vide</h1><p>Votre prochaine trouvaille est peut-etre a un clic.</p><Link className="button primary" to="/boutique">Explorer la boutique</Link></section>
+  if (!cart.items.length) return <section className="empty-state page-empty"><div className="empty-icon"><CheckCircle2 /></div><h1>Votre panier est vide</h1>{cartNotice && <p>{cartNotice}</p>}<p>Votre prochaine trouvaille est peut-etre a un clic.</p><Link className="button primary" to="/boutique">Explorer la boutique</Link></section>
   return (
     <section className="checkout-page content-section">
       <div className="checkout-heading"><span className="eyebrow">Finaliser</span><h1>Votre commande</h1></div>
@@ -66,7 +75,7 @@ export function CheckoutPage() {
         </div>
         <aside className="order-summary"><h2>Recapitulatif</h2><div className="summary-items">{cart.items.map((item, index) => <div className="summary-item" key={item.product.id + '-' + (item.variant?.value || '')}><div className="summary-thumb"><ProductVisual product={item.product} variant={item.variant} compact /></div><div><b>{item.product.name}</b>{item.variant && <small>{item.variant.value}</small>}<strong>{formatPrice(getVariantPrice(item.product, item.variant))}</strong><div className="mini-quantity"><button type="button" onClick={() => cart.updateQuantity(index, item.quantity - 1)}><Minus /></button><span>{item.quantity}</span><button type="button" onClick={() => cart.updateQuantity(index, item.quantity + 1)}><Plus /></button></div></div><button type="button" className="remove-button" onClick={() => cart.removeItem(index)} aria-label="Supprimer"><Trash2 /></button></div>)}</div>
           <div className="summary-totals"><p><span>Sous-total</span><b>{formatPrice(cart.subtotal)}</b></p><p><span>Livraison</span><b>{formatPrice(deliveryPrice)}</b></p><p className="grand-total"><span>Total</span><b>{formatPrice(total)}</b></p></div>
-          {error && <p className="form-error">{error}</p>}<button className="button primary checkout-submit" disabled={submitting}>{submitting ? 'Validation...' : 'Confirmer la commande'}</button><p className="secure-note"><ShieldCheck /> Paiement a la livraison</p>
+          {cartNotice && <p className="field-help" role="status">{cartNotice}</p>}{error && <p className="form-error">{error}</p>}<button className="button primary checkout-submit" disabled={submitting}>{submitting ? 'Validation...' : 'Confirmer la commande'}</button><p className="secure-note"><ShieldCheck /> Paiement a la livraison</p>
         </aside>
       </form>
     </section>
