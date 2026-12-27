@@ -1,8 +1,9 @@
 import { Edit3, ImagePlus, PackagePlus, Plus, Search, Trash2, X } from 'lucide-react'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { formatPrice } from '../../../components/ProductCard'
 import { ProductVisual } from '../../../components/ProductVisual'
-import { productCategories } from '../../../data/categories'
+import { isKnownCategory, productCategories } from '../../../data/categories'
 import { deleteProduct, deleteProductImage, getCachedProducts, getProducts, saveProduct, uploadProductImages, uploadProductVariantImage } from '../../../lib/api'
 import { getProductPriceRange } from '../../../lib/pricing'
 import { isFirebaseActive } from '../../../lib/firebase'
@@ -10,20 +11,20 @@ import { isSupabaseConfigured } from '../../../lib/supabase'
 import type { Product, ProductVariant } from '../../../types'
 
 const blankProduct: Product = {
-  id: '', slug: '', name: '', brand: '', category: 'Teint', description: '', details: '',
+  id: '', slug: '', name: '', brand: '', category: '', description: '', details: '',
   price: 0, compare_at_price: null, stock: 0, accent: '#d8a3a8', active: true,
   featured: true, product_images: [], product_variants: [],
 }
 
 const slugify = (value: string) => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
-const errorMessage = (reason: unknown) => {
+const errorMessage = (reason: unknown, fallback = 'Enregistrement impossible. Verifiez les champs du produit.') => {
   if (reason instanceof Error) return reason.message
   if (reason && typeof reason === 'object') {
     const detail = reason as { message?: unknown; details?: unknown; hint?: unknown }
     const message = [detail.message, detail.details, detail.hint].find((value) => typeof value === 'string' && value.length)
     if (typeof message === 'string') return message
   }
-  return 'Enregistrement impossible. Verifiez les champs du produit.'
+  return fallback
 }
 
 export function ProductsPanel() {
@@ -31,9 +32,17 @@ export function ProductsPanel() {
   const [products, setProducts] = useState<Product[]>(() => getCachedProducts(true))
   const [query, setQuery] = useState('')
   const [editing, setEditing] = useState<Product | null>(null)
+  const [error, setError] = useState('')
+  const [searchParams, setSearchParams] = useSearchParams()
   const load = async () => setProducts(await getProducts(true))
 
   useEffect(() => { void load() }, [])
+
+  useEffect(() => {
+    if (!searchParams.has('nouveau')) return
+    if (isDataConfigured) setEditing({ ...blankProduct })
+    setSearchParams({}, { replace: true })
+  }, [searchParams])
 
   const filtered = useMemo(
     () => products.filter((product) => `${product.name} ${product.brand}`.toLowerCase().includes(query.toLowerCase())),
@@ -42,8 +51,9 @@ export function ProductsPanel() {
 
   const remove = async (product: Product) => {
     if (!isDataConfigured || !confirm(`Supprimer definitivement ${product.name} ?`)) return
-    await deleteProduct(product.id)
-    await load()
+    setError('')
+    try { await deleteProduct(product.id); await load() }
+    catch (reason) { setError(errorMessage(reason, 'Suppression impossible. Reessayez dans un instant.')) }
   }
 
   return (
@@ -52,6 +62,7 @@ export function ProductsPanel() {
         <div><h2>Catalogue</h2><p>Ajoutez, modifiez, masquez ou supprimez vos produits et leurs teintes.</p></div>
         <button className="button primary small" onClick={() => setEditing({ ...blankProduct })} disabled={!isDataConfigured}><PackagePlus /> Nouveau produit</button>
       </div>
+      {error && <p className="form-error" role="alert">{error}</p>}
       <section className="admin-surface no-padding">
         <div className="table-toolbar">
           <div className="search-field admin-search"><Search /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Rechercher un produit" /></div>
@@ -63,7 +74,7 @@ export function ProductsPanel() {
             <tbody>{filtered.map((product) => {
               const range = getProductPriceRange(product)
               return <tr key={product.id}>
-                <td><div className="admin-product-cell"><div className="admin-product-thumb"><ProductVisual product={product} compact /></div><div><b>{product.name}</b><small>{product.brand} · {product.category}</small></div></div></td>
+                <td><div className="admin-product-cell"><div className="admin-product-thumb"><ProductVisual product={product} compact /></div><div><b>{product.name}</b><small>{product.brand} · {isKnownCategory(product.category) ? product.category : `${product.category || 'Sans categorie'} (a reclasser)`}</small></div></div></td>
                 <td><b>{range.min === range.max ? formatPrice(range.min) : `${formatPrice(range.min)} - ${formatPrice(range.max)}`}</b></td>
                 <td><span className={`stock-badge ${product.stock <= 5 ? 'low' : ''}`}>{product.stock} pcs</span></td>
                 <td>{product.product_variants.length ? <div className="shade-dots">{product.product_variants.slice(0, 5).map((variant) => <i key={variant.value} style={{ background: variant.color_hex || '#ddd' }} title={variant.value} />)}{product.product_variants.length > 5 && <small>+{product.product_variants.length - 5}</small>}</div> : <small>Aucune</small>}</td>
@@ -74,7 +85,7 @@ export function ProductsPanel() {
           </table>
         </div>
       </section>
-      {editing && <ProductModal product={editing} onClose={() => setEditing(null)} onSaved={async () => { setEditing(null); await load() }} />}
+      {editing && <ProductModal product={editing} onClose={() => { setEditing(null); void load() }} onSaved={async () => { setEditing(null); await load() }} />}
     </div>
   )
 }
@@ -133,7 +144,9 @@ function ProductModal({ product, onClose, onSaved }: { product: Product; onClose
     try {
       if (form.compare_at_price !== null && form.compare_at_price <= form.price) throw new Error('Le prix barre doit etre superieur au prix actuel.')
       const saved = await saveProduct({ ...form, slug: slugify(form.name), stock: form.product_variants.length ? variantStock : form.stock })
-      if (files.length) await uploadProductImages(saved.id, files)
+      // If a photo fails below, saving again must update this product, not create a second one.
+      setForm((current) => ({ ...current, id: saved.id }))
+      if (files.length) { await uploadProductImages(saved.id, files); setFiles([]) }
       for (const [index, file] of Object.entries(variantFiles)) {
         const item = form.product_variants[Number(index)]
         if (item?.value) await uploadProductVariantImage(saved.id, item.value, file, item.image_path)
@@ -147,7 +160,9 @@ function ProductModal({ product, onClose, onSaved }: { product: Product; onClose
   }
 
   const removeImage = async (image: Product['product_images'][number]) => {
-    await deleteProductImage(form.id, image)
+    setError('')
+    try { await deleteProductImage(form.id, image) }
+    catch (reason) { setError(errorMessage(reason, 'Suppression de la photo impossible.')); return }
     setForm((current) => ({ ...current, product_images: current.product_images.filter((item) => item !== image) }))
   }
 
@@ -168,7 +183,7 @@ function ProductModal({ product, onClose, onSaved }: { product: Product; onClose
               <div className="form-grid">
                 <label>Nom<input required value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value, slug: slugify(event.target.value) })} /></label>
                 <label>Marque<input required value={form.brand} onChange={(event) => setForm({ ...form, brand: event.target.value })} /></label>
-                <label>Categorie<select required value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })}>{productCategories.map((category) => <option key={category} value={category}>{category}</option>)}</select></label>
+                <label>Categorie<select required value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })}><option value="" disabled>Choisir une categorie</option>{form.category && !isKnownCategory(form.category) && <option value={form.category}>{form.category} (ancienne, a reclasser)</option>}{productCategories.map((category) => <option key={category} value={category}>{category}</option>)}</select></label>
               </div>
               <label>Description courte<textarea required value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} /></label>
               <label>Details<textarea value={form.details} onChange={(event) => setForm({ ...form, details: event.target.value })} /></label>
