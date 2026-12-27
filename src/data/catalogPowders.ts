@@ -12,6 +12,7 @@ type CatalogVariant = {
 
 type CatalogProduct = {
   slug: string
+  category: string
   name: string
   brand: string
   price: number
@@ -28,6 +29,7 @@ type CatalogProduct = {
 const catalog: CatalogProduct[] = [
   {
     slug: 'mini-baby-bake-poudre-huda-beauty',
+    category: 'Poudre',
     name: 'Mini Baby Bake Poudre Libre',
     brand: 'Huda Beauty',
     price: 6500,
@@ -41,6 +43,7 @@ const catalog: CatalogProduct[] = [
   },
   {
     slug: 'easy-bake-poudre-libre-huda-beauty',
+    category: 'Poudre',
     name: 'Easy Bake Poudre Libre',
     brand: 'Huda Beauty',
     price: 11000,
@@ -55,6 +58,7 @@ const catalog: CatalogProduct[] = [
   },
   {
     slug: 'fit-me-poudre-libre-maybelline',
+    category: 'Poudre',
     name: 'Fit Me Poudre Libre',
     brand: 'Maybelline',
     price: 2800,
@@ -70,6 +74,7 @@ const catalog: CatalogProduct[] = [
   },
   {
     slug: 'fit-me-poudre-compacte-maybelline',
+    category: 'Poudre',
     name: 'Fit Me Poudre Compacte',
     brand: 'Maybelline',
     price: 2200,
@@ -85,6 +90,7 @@ const catalog: CatalogProduct[] = [
   },
   {
     slug: 'translucent-loose-setting-powder-laura-mercier',
+    category: 'Poudre',
     name: 'Translucent Loose Setting Powder',
     brand: 'Laura Mercier',
     price: 8500,
@@ -95,6 +101,7 @@ const catalog: CatalogProduct[] = [
   },
   {
     slug: 'cant-stop-wont-stop-poudre-libre-nyx',
+    category: 'Poudre',
     name: "Can't Stop Won't Stop Poudre Libre",
     brand: 'NYX Professional Makeup',
     price: 2300,
@@ -108,6 +115,7 @@ const catalog: CatalogProduct[] = [
   },
   {
     slug: 'wonder-snatch-poudre-libre-nyx',
+    category: 'Poudre',
     name: 'Wonder Snatch Poudre Libre',
     brand: 'NYX Professional Makeup',
     price: 2800,
@@ -121,6 +129,7 @@ const catalog: CatalogProduct[] = [
   },
   {
     slug: 'airbrush-flawless-finish-poudre-charlotte-tilbury',
+    category: 'Poudre',
     name: 'Airbrush Flawless Finish Poudre',
     brand: 'Charlotte Tilbury',
     price: 12000,
@@ -134,6 +143,7 @@ const catalog: CatalogProduct[] = [
   },
   {
     slug: 'chocolate-soleil-bronzer-too-faced',
+    category: 'Bronzer & Contour',
     name: 'Chocolate Soleil Bronzer',
     brand: 'Too Faced',
     price: 6800,
@@ -147,6 +157,7 @@ const catalog: CatalogProduct[] = [
   },
   {
     slug: 'sun-bunny-bronzer-too-faced',
+    category: 'Bronzer & Contour',
     name: 'Sun Bunny Bronzer',
     brand: 'Too Faced',
     price: 6800,
@@ -157,6 +168,7 @@ const catalog: CatalogProduct[] = [
   },
   {
     slug: 'cloud-crush-blush-too-faced',
+    category: 'Blush',
     name: 'Cloud Crush Blush',
     brand: 'Too Faced',
     price: 6800,
@@ -171,6 +183,7 @@ const catalog: CatalogProduct[] = [
   },
   {
     slug: 'cookie-highlighter-benefit',
+    category: 'Highlighter / Illuminateur',
     name: 'Cookie Highlighter',
     brand: 'Benefit Cosmetics',
     price: 9000,
@@ -181,6 +194,7 @@ const catalog: CatalogProduct[] = [
   },
   {
     slug: 'moon-crush-highlighter-too-faced',
+    category: 'Highlighter / Illuminateur',
     name: 'Moon Crush Highlighter',
     brand: 'Too Faced',
     price: 6800,
@@ -193,6 +207,7 @@ const catalog: CatalogProduct[] = [
   },
   {
     slug: 'blush-filter-palette-huda-beauty',
+    category: 'Blush',
     name: 'Blush Filter Palette',
     brand: 'Huda Beauty',
     price: 11500,
@@ -206,6 +221,7 @@ const catalog: CatalogProduct[] = [
   },
   {
     slug: 'airbrush-flawless-setting-spray-charlotte-tilbury',
+    category: 'Fixateur',
     name: 'Airbrush Flawless Setting Spray',
     brand: 'Charlotte Tilbury',
     price: 9500,
@@ -221,6 +237,7 @@ const catalog: CatalogProduct[] = [
   },
   {
     slug: 'easy-bake-setting-spray-huda-beauty',
+    category: 'Fixateur',
     name: 'Easy Bake Setting Spray',
     brand: 'Huda Beauty',
     price: 5500,
@@ -235,6 +252,7 @@ const catalog: CatalogProduct[] = [
   },
   {
     slug: 'face-glue-setting-spray-nyx',
+    category: 'Fixateur',
     name: 'The Face Glue Setting Spray',
     brand: 'NYX Professional Makeup',
     price: 2800,
@@ -245,6 +263,7 @@ const catalog: CatalogProduct[] = [
   },
   {
     slug: 'setting-sprays-elf',
+    category: 'Fixateur',
     name: 'Setting Sprays Collection',
     brand: 'e.l.f.',
     price: 2400,
@@ -261,6 +280,7 @@ const catalog: CatalogProduct[] = [
   },
   {
     slug: 'cloud-crush-blush-liquide-too-faced',
+    category: 'Blush',
     name: 'Cloud Crush Blush Liquide',
     brand: 'Too Faced',
     price: 5500,
@@ -273,6 +293,7 @@ const catalog: CatalogProduct[] = [
   },
   {
     slug: 'soft-pinch-liquid-blush-rare-beauty',
+    category: 'Blush',
     name: 'Soft Pinch Liquid Blush',
     brand: 'Rare Beauty',
     price: 7800,
@@ -287,6 +308,7 @@ const catalog: CatalogProduct[] = [
   },
   {
     slug: 'soft-pinch-liquid-contour-rare-beauty',
+    category: 'Bronzer & Contour',
     name: 'Soft Pinch Liquid Contour',
     brand: 'Rare Beauty',
     price: 0,
@@ -301,6 +323,7 @@ const catalog: CatalogProduct[] = [
   },
   {
     slug: 'beautiful-skin-sun-kissed-glow-bronzer-charlotte-tilbury',
+    category: 'Bronzer & Contour',
     name: 'Beautiful Skin Sun-Kissed Glow Bronzer',
     brand: 'Charlotte Tilbury',
     price: 9500,
@@ -313,6 +336,7 @@ const catalog: CatalogProduct[] = [
   },
   {
     slug: 'highlight-contour-pro-palette-nyx',
+    category: 'Bronzer & Contour',
     name: 'Highlight & Contour Pro Palette',
     brand: 'NYX Professional Makeup',
     price: 6000,
@@ -332,7 +356,7 @@ export const catalogPowderProducts: Product[] = catalog.map((item, productIndex)
   slug: item.slug,
   name: item.name,
   brand: item.brand,
-  category: 'Teint',
+  category: item.category,
   description: item.description,
   details: item.details,
   price: item.price,
