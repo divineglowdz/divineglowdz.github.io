@@ -9,6 +9,7 @@ type CartContextValue = {
   addItem: (product: Product, variant?: ProductVariant, quantity?: number) => void
   updateQuantity: (index: number, quantity: number) => void
   removeItem: (index: number) => void
+  syncProducts: (products: Product[]) => void
   clear: () => void
 }
 
@@ -17,6 +18,19 @@ const storageKey = 'divine-glow-cart-v3'
 
 function availableStock(item: Pick<CartItem, 'product' | 'variant'>) {
   return Math.max(0, Number(item.variant?.stock ?? item.product.stock) || 0)
+}
+
+// Carts live for days in the browser: bring back today's price and stock.
+export function refreshCartItems(items: CartItem[], products: Product[]) {
+  return normalizeCart(items.flatMap((item) => {
+    const product = products.find((candidate) => candidate.id === item.product.id)
+    if (!product) return []
+    if (!item.variant) return [{ ...item, product }]
+    const shades = product.product_variants.filter((candidate) => candidate.active !== false)
+    const variant = shades.find((candidate) => candidate.id === item.variant?.id)
+      || shades.find((candidate) => candidate.value.trim().toLowerCase() === item.variant?.value.trim().toLowerCase())
+    return variant ? [{ ...item, product, variant }] : []
+  }))
 }
 
 function normalizeCart(items: CartItem[]) {
@@ -55,6 +69,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       }))
     },
     removeItem(index) { setItems((current) => current.filter((_, i) => i !== index)) },
+    syncProducts(products) { setItems((current) => refreshCartItems(current, products)) },
     clear() { setItems([]) },
   }), [items])
 
