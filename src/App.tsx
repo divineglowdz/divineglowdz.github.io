@@ -14,7 +14,10 @@ import { AdminRoute } from './pages/admin/AdminRoute'
 
 function PageTracker() {
   const location = useLocation()
-  useEffect(() => { window.scrollTo(0, 0) }, [location.pathname])
+  useEffect(() => { if (!location.hash) window.scrollTo(0, 0) }, [location.pathname])
+  useEffect(() => {
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView()
+  }, [location.key])
   return null
 }
 
